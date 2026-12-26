@@ -44,11 +44,44 @@ fp_shutouts = 5.0
 
 client = NHLClient()
 
+''' multiple options for stats_type:
+stats_type (str): Type of statistics to retrieve:
+            'summary', 'advanced', 'bios', 'daysrest', 'penaltyShots',
+            'savesByStrength', 'shootout', 'startedVsRelieved'
+
+
+"daysrest" gives the following information --> useful for save % based on # of days rest
+[{'gamesPlayed': 58,
+  'gamesPlayedDaysRest0': 0,
+  'gamesPlayedDaysRest1': 27,
+  'gamesPlayedDaysRest2': 20,
+  'gamesPlayedDaysRest3': 5,
+  'gamesPlayedDaysRest4Plus': 6,
+  'gamesStarted': 58,
+  'goalieFullName': 'Andrei Vasilevskiy',
+  'lastName': 'Vasilevskiy',
+  'losses': 15,
+  'otLosses': 4,
+  'playerId': 8476883,
+  'savePct': 0.91233,
+  'savePctDaysRest0': None,
+  'savePctDaysRest1': 0.92039,
+  'savePctDaysRest2': 0.90835,
+  'savePctDaysRest3': 0.88571,
+  'savePctDaysRest4Plus': 0.90643,
+  'seasonId': 20252026,
+  'shootsCatches': 'L',
+  'teamAbbrevs': 'TBL',
+  'ties': None,
+  'wins': 39},
+'''
+
 # Get basic goalie stats
+# not defining the stats_type defaults to the summary
 basic_goalie_stats = client.stats.goalie_stats_summary(
     start_season="20252026",
     end_season="20252026",
-    limit=-1
+    limit=100#-1
 )
 df_basic_goalie_stats = pd.DataFrame(basic_goalie_stats)
 df_basic_goalie_stats_sorted = df_basic_goalie_stats.sort_values(by='playerId')
@@ -59,19 +92,102 @@ adv_goalie_stats = client.stats.goalie_stats_summary(
     start_season="20252026",
     end_season="20252026",
     stats_type="advanced",
-    limit=-1
+    limit=100#-1
 )
 df_adv_goalie_stats = pd.DataFrame(adv_goalie_stats)
 df_adv_goalie_stats_sorted = df_adv_goalie_stats.sort_values(by='playerId')
 
 
-df_all_goalie_stats = pd.merge(df_basic_goalie_stats, df_adv_goalie_stats, on="playerId", how='inner')
+#df_all_goalie_stats = pd.merge(df_basic_goalie_stats, df_adv_goalie_stats, on="playerId", how='inner')
+df_all_goalie_stats = pd.merge(df_basic_goalie_stats, df_adv_goalie_stats, on="playerId", suffixes=('', '_drop'))
+df_all_goalie_stats = df_all_goalie_stats.drop(columns=[col for col in df_all_goalie_stats.columns if col.endswith('_drop')])
 
 '''
 # find common columns
 common_cols = list(set(df_basic_goalie_stats_sorted.columns) & set(df_adv_goalie_stats_sorted.columns))
 df_all_goalie_stats = pd.merge(df_basic_goalie_stats_sorted, df_adv_goalie_stats_sorted, on=common_cols, how='inner')
 '''
+
+
+
+#### make client.stats.goalie_stats_summary() able to get more than 100 goalies
+all_data = []
+start = 0
+limit = 100
+
+season = "20242025"
+
+''' this actually isn't needed
+# first query
+response = client.stats.goalie_stats_summary(
+    start_season="20202021",#season,
+    end_season="20262027",#season,
+    limit=limit,
+    start=start
+)
+
+all_data.extend(response)
+'''
+while True:
+    prev_all_data_length = len(all_data)
+
+    #start += limit
+    response = client.stats.goalie_stats_summary(
+        start_season="20202021",#season,
+        end_season="20262027",#season,
+        limit=limit,
+        start=start
+    )
+    all_data.extend(response)
+
+    start += limit
+    if len(all_data) == prev_all_data_length:
+        break
+
+df_basic_goalie_stats_v2 = pd.DataFrame(all_data)
+
+
+#### make the above test a function
+''' this function is great, keep it '''
+def query_goalie_stats(season_start, season_end, stats_type, limit: int = 100):
+
+    all_data = []
+    start = 0
+    limit = 100
+
+    while True:
+        prev_all_data_length = len(all_data)
+
+        response = client.stats.goalie_stats_summary(
+            start_season=season_start,
+            end_season=season_end,
+            stats_type=stats_type,
+            limit=limit,
+            start=start
+        )
+        all_data.extend(response)
+        start += limit
+
+        if len(all_data) == prev_all_data_length:
+            break
+
+    df_all_data = pd.DataFrame(all_data)
+
+    return df_all_data
+
+df_summary_goalie_stats = query_goalie_stats("20262027", "20262027", "summary")
+df_advanced_goalie_stats = query_goalie_stats("20262027", "20262027", "advanced")
+df_daysrest_goalie_stats = query_goalie_stats("20262027", "20262027", "daysrest") # stats broken down by # of days rest
+df_penaltyShots_goalie_stats = query_goalie_stats("20262027", "20262027", "penaltyShots") # penalty shots (shootouts not included)
+df_savesByStrength_goalie_stats = query_goalie_stats("20262027", "20262027", "savesByStrength") # PP vs SH vs even strength
+df_shootout_goalie_stats = query_goalie_stats("20262027", "20262027", "shootout") # shootout stats
+df_startedVsRelieved_goalie_stats = query_goalie_stats("20262027", "20262027", "startedVsRelieved") # stats in starts vs relief appearances
+
+### TODO
+### sort above dfs by player ID, then merge the ones I want
+
+
+
 
 
 # i can get game log for goalies
