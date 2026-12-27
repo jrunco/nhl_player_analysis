@@ -1,4 +1,11 @@
+import numpy as np
+import pandas as pd
+import sys
+from prettytable import PrettyTable, TableStyle
 
+from nhlpy.nhl_client import NHLClient
+
+from query_skater_stats import query_skater_stats
 
 def skater_single_season_fantasy_points(skater_name,
     season,
@@ -23,11 +30,12 @@ def skater_single_season_fantasy_points(skater_name,
     start_season = season
     end_season = season
 
-    # do an initial query to see if player name exists
-
-    skater_summary_query = load_summary_statistics_for_skaters(start_season, end_season)
-    skater_realtime_query = load_realtime_statistics_for_skaters(start_season, end_season)
-    skater_faceoffwins_query = load_faceoffwins_statistics_for_skaters(start_season, end_season)
+    #skater_summary_query = load_summary_statistics_for_skaters(start_season, end_season)
+    #skater_realtime_query = load_realtime_statistics_for_skaters(start_season, end_season)
+    #skater_faceoffwins_query = load_faceoffwins_statistics_for_skaters(start_season, end_season)
+    skater_summary_query = query_skater_stats(start_season, end_season, "summary")
+    skater_realtime_query = query_skater_stats(start_season, end_season, "realtime")
+    skater_faceoffwins_query = query_skater_stats(start_season, end_season, "faceoffwins")
 
     name_grabbed = "N/A"
     for i in range(len(skater_summary_query)):
@@ -101,3 +109,9 @@ def skater_single_season_fantasy_points(skater_name,
         print(table)
 
     return tot_fantasy_points
+
+
+if __name__ == "__main__":
+
+    skater_stats = query_skater_stats(sys.argv[1], sys.argv[2], sys.argv[3])#, sys.argv[4])
+    print(skater_stats)
