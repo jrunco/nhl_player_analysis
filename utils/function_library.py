@@ -155,7 +155,7 @@ def format_schedule_stats(stat_arr, stat_name):
     return row_data
 
 
-
+''' converted to query_skater_stats.py '''
 def load_summary_statistics_for_skaters(season_start, season_end, limit: int = 100):
     #from nhlpy.api.query.builder import QueryBuilder, QueryContext
     #from nhlpy.api.query.filters.season import SeasonQuery
@@ -193,6 +193,7 @@ def load_summary_statistics_for_skaters(season_start, season_end, limit: int = 1
     return all_data
 
 
+''' converted to query_skater_stats.py '''
 def load_realtime_statistics_for_skaters(season_start, season_end, limit: int = 100):
 
     filters = [
@@ -227,6 +228,7 @@ def load_realtime_statistics_for_skaters(season_start, season_end, limit: int = 
     return all_data
 
 
+''' converted to query_skater_stats.py '''
 def load_faceoffwins_statistics_for_skaters(season_start, season_end, limit: int = 100):
 
     filters = [
