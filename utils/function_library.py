@@ -35,7 +35,7 @@ from nhlpy.api.query.filters.experience import ExperienceQuery
 from nhlpy.api.query.filters.decision import DecisionQuery
 
 
-
+''' moved '''
 def find_player_id(player_name, season):
 
     client = NHLClient(debug=False)
@@ -43,13 +43,12 @@ def find_player_id(player_name, season):
     # find player and get player_id
     get_player = player_name
     #position = "forwards" # dict_keys(['forwards', 'defensemen', 'goalies'])
-    season = season
 
     # Get all current teams
     teams = client.teams.teams()
     for team in teams:
 
-        roster = client.teams.team_roster(team_abbr=team["abbr"], season="20252026")
+        roster = client.teams.team_roster(team_abbr=team["abbr"], season=season)
         for position in roster:
             for player in roster[position]:
                 if player["firstName"]["default"] + " " + player["lastName"]["default"] == get_player:
@@ -57,7 +56,7 @@ def find_player_id(player_name, season):
 
     return player_id
 
-
+''' moved '''
 def toi_string_to_float(df, str_param_name, float_param_name):
 
     # convert avgToi from a string to a float
@@ -69,7 +68,7 @@ def toi_string_to_float(df, str_param_name, float_param_name):
 
     return df
 
-
+''' moved '''
 def get_dates_and_weekdays(start_str, end_str, date_format="%Y-%m-%d"):
     # Convert string inputs to datetime objects
     start_date = datetime.strptime(start_str, date_format)
@@ -93,7 +92,7 @@ def get_dates_and_weekdays(start_str, end_str, date_format="%Y-%m-%d"):
 
     return date_strings, days_of_week
 
-
+''' moved '''
 def format_table_stats(stat_arr, stat_name):
 
     idx_max = np.argmax(stat_arr)+1
@@ -130,8 +129,7 @@ def format_table_stats(stat_arr, stat_name):
 
     return row_data
 
-
-
+''' moved '''
 def format_schedule_stats(stat_arr, stat_name):
 
     stat_arr_obj = stat_arr.astype(object)
