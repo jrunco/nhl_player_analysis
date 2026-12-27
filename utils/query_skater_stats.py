@@ -5,7 +5,7 @@ import sys
 from nhlpy.nhl_client import NHLClient
 
 
-def load_summary_statistics_for_skaters(season_start, season_end, report_type, limit: int = 100):
+def query_skater_stats(season_start, season_end, report_type, limit: int = 100):
 
     """
     Fetch aggregated regular-season skater statistics across paginated API results.
@@ -83,3 +83,9 @@ def load_summary_statistics_for_skaters(season_start, season_end, report_type, l
     #df_all_data = all_data
 
     return all_data
+
+
+if __name__ == "__main__":
+
+    skater_stats = query_skater_stats(sys.argv[1], sys.argv[2], sys.argv[3])#, sys.argv[4])
+    print(skater_stats)
