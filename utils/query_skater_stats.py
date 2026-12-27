@@ -7,6 +7,49 @@ from nhlpy.nhl_client import NHLClient
 
 def load_summary_statistics_for_skaters(season_start, season_end, report_type, limit: int = 100):
 
+    """
+    Fetch aggregated regular-season skater statistics across paginated API results.
+
+    Builds a query filtered to regular-season games (``game_type="2"``) across the
+    given season span and requests batches from
+    ``NHLClient.stats.skater_stats_with_query_context`` with ``aggregate=True``
+    until all matching records reported by ``response['total']`` are collected.
+
+    Parameters
+    ----------
+        season_start: Starting season passed to ``SeasonQuery``.
+        season_end: Ending season passed to ``SeasonQuery``.
+        report_type: Skater stats report name passed to
+            ``skater_stats_with_query_context``.
+        limit (int, optional): Maximum number of records to fetch per API
+            request. Defaults to 100.
+
+    TODO: Add report_type options. I think these are the options, but need to double check
+        "summary"
+        "bios"
+        "faceoffpercentages"
+        "faceoffwins"
+        "goalsForAgainst"
+        "realtime"
+        "penalties"
+        "penaltykill"
+        "penaltyShots"
+        "powerplay"
+        "puckPossessions"
+        "summaryshooting"
+        "percentages"
+        "scoringRates"
+        "scoringpergame"
+        "shootout"
+        "shottype"
+        "timeonice"
+    
+    Returns
+    -------
+        list: Combined skater stat records collected from ``response['data']``
+        across all pages.
+    """
+
     filters = [
     SeasonQuery(season_start=season_start, season_end=season_end),
     GameTypeQuery(game_type="2"),
