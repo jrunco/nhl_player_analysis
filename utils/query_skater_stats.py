@@ -3,6 +3,9 @@ import pandas as pd
 import sys
 
 from nhlpy.nhl_client import NHLClient
+from nhlpy.api.query.builder import QueryBuilder, QueryContext
+from nhlpy.api.query.filters.season import SeasonQuery
+from nhlpy.api.query.filters.game_type import GameTypeQuery
 
 
 def query_skater_stats(season_start, season_end, report_type, limit: int = 100):
@@ -20,30 +23,30 @@ def query_skater_stats(season_start, season_end, report_type, limit: int = 100):
         season_start: Starting season passed to ``SeasonQuery``.
         season_end: Ending season passed to ``SeasonQuery``.
         report_type: Skater stats report name passed to
-            ``skater_stats_with_query_context``.
+            ``skater_stats_with_query_context``. Here are all report_type
+            options:
+                    "summary"
+                    "bios"
+                    "faceoffpercentages"
+                    "faceoffwins"
+                    "goalsForAgainst"
+                    "realtime"
+                    "penalties"
+                    "penaltykill"
+                    "penaltyShots"
+                    "powerplay"
+                    "puckPossessions"
+                    "summaryshooting"
+                    "percentages"
+                    "scoringRates"
+                    "scoringpergame"
+                    "shootout"
+                    "shottype"
+                    "timeonice"
         limit (int, optional): Maximum number of records to fetch per API
             request. Defaults to 100.
 
-    TODO: Add report_type options. I think these are the options, but need to double check
-        "summary"
-        "bios"
-        "faceoffpercentages"
-        "faceoffwins"
-        "goalsForAgainst"
-        "realtime"
-        "penalties"
-        "penaltykill"
-        "penaltyShots"
-        "powerplay"
-        "puckPossessions"
-        "summaryshooting"
-        "percentages"
-        "scoringRates"
-        "scoringpergame"
-        "shootout"
-        "shottype"
-        "timeonice"
-    
+
     Returns
     -------
         list: Combined skater stat records collected from ``response['data']``
@@ -88,4 +91,4 @@ def query_skater_stats(season_start, season_end, report_type, limit: int = 100):
 if __name__ == "__main__":
 
     skater_stats = query_skater_stats(sys.argv[1], sys.argv[2], sys.argv[3])#, sys.argv[4])
-    print(skater_stats)
+    print(pd.DataFrame(skater_stats))

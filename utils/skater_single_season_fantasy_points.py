@@ -5,7 +5,10 @@ from prettytable import PrettyTable, TableStyle
 
 from nhlpy.nhl_client import NHLClient
 
-from query_skater_stats import query_skater_stats
+try:
+    from .query_skater_stats import query_skater_stats
+except ImportError:
+    from query_skater_stats import query_skater_stats
 
 def skater_single_season_fantasy_points(skater_name,
     season,
@@ -30,9 +33,6 @@ def skater_single_season_fantasy_points(skater_name,
     start_season = season
     end_season = season
 
-    #skater_summary_query = load_summary_statistics_for_skaters(start_season, end_season)
-    #skater_realtime_query = load_realtime_statistics_for_skaters(start_season, end_season)
-    #skater_faceoffwins_query = load_faceoffwins_statistics_for_skaters(start_season, end_season)
     skater_summary_query = query_skater_stats(start_season, end_season, "summary")
     skater_realtime_query = query_skater_stats(start_season, end_season, "realtime")
     skater_faceoffwins_query = query_skater_stats(start_season, end_season, "faceoffwins")
@@ -83,7 +83,7 @@ def skater_single_season_fantasy_points(skater_name,
             + season_totalFaceoffLosses*fantasy_points_folosses
             + season_penaltyMinutes*fantasy_points_pims
             )
-        print(f"\033[1m%s fantasy points = %s\033[0m" % (name_grabbed, tot_fantasy_points))
+        print(f"\033[1m%s fantasy points = %s\033[0m" % (name_grabbed, round(tot_fantasy_points,2)))
         print(" ")
         print("# of games played = %s" % (season_gamesPlayed))
         print("Fantasy points per game = %s" % (round((tot_fantasy_points/season_gamesPlayed), 2)))
@@ -113,5 +113,21 @@ def skater_single_season_fantasy_points(skater_name,
 
 if __name__ == "__main__":
 
-    skater_stats = query_skater_stats(sys.argv[1], sys.argv[2], sys.argv[3])#, sys.argv[4])
-    print(skater_stats)
+    skater_total_fantasy_points = skater_single_season_fantasy_points(
+        sys.argv[1],
+        sys.argv[2],
+        float(sys.argv[3]),
+        float(sys.argv[4]),
+        float(sys.argv[5]),
+        float(sys.argv[6]),
+        float(sys.argv[7]),
+        float(sys.argv[8]),
+        float(sys.argv[9]),
+        float(sys.argv[10]),
+        float(sys.argv[11]),
+        float(sys.argv[12]),
+        float(sys.argv[13]),
+        float(sys.argv[14]),
+        float(sys.argv[15]),
+        float(sys.argv[16]),
+        )

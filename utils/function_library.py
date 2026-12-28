@@ -263,6 +263,7 @@ def load_faceoffwins_statistics_for_skaters(season_start, season_end, limit: int
     return all_data
 
 
+''' moved '''
 def skater_single_season_fantasy_points(skater_name,
     season,
     fantasy_points_goals,
@@ -366,6 +367,7 @@ def skater_single_season_fantasy_points(skater_name,
     return tot_fantasy_points
 
 
+''' moved '''
 def comp_multi_skaters(skater_names,
     season,
     fantasy_points_goals,
@@ -679,6 +681,7 @@ def comp_multi_skaters(skater_names,
     print(stats_table)
 
 
+''' renamed to get_skater_stats_by_season '''
 def get_stats_by_season(player_id, path_to_team_images):
 
     path_to_images = path_to_team_images
@@ -783,6 +786,7 @@ def get_stats_by_season(player_id, path_to_team_images):
     return df_nhl_rs_career_stats
 
 
+''' moved to helper_scripts.py '''
 def plot_stat_per_game(ax, ax_str, df, include_avg, stat, title, ylabel):
 
     for x, y, path in zip(df["season_plot"], df[stat], df["team_img"]):
@@ -860,7 +864,7 @@ def plot_stat_per_game_no_team_pics(ax, ax_str, df, include_avg, stat, title, yl
     #plt.show()
 """
 
-
+''' renamed to skater_stats_home_away_split '''
 def home_away_split(player_id, season_id):
 
     client = NHLClient(debug=False)
@@ -974,7 +978,7 @@ def home_away_split(player_id, season_id):
     print(table)
 
 
-
+''' renamed to team_schedule_total_games '''
 def game_schedule(start_date, end_date):
 
     client = NHLClient()
