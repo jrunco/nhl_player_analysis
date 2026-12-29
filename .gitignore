@@ -1,2 +1,4 @@
 .venv/*
 .idea/*
+sandbox/
+utils/__pycache__

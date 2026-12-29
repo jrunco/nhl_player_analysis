@@ -35,7 +35,7 @@ from nhlpy.api.query.filters.experience import ExperienceQuery
 from nhlpy.api.query.filters.decision import DecisionQuery
 
 
-''' moved '''
+''' moved to own script '''
 def find_player_id(player_name, season):
 
     client = NHLClient(debug=False)
@@ -56,7 +56,7 @@ def find_player_id(player_name, season):
 
     return player_id
 
-''' moved '''
+''' moved to helper_scripts.py '''
 def toi_string_to_float(df, str_param_name, float_param_name):
 
     # convert avgToi from a string to a float
@@ -68,7 +68,7 @@ def toi_string_to_float(df, str_param_name, float_param_name):
 
     return df
 
-''' moved '''
+''' moved to helper_scripts.py '''
 def get_dates_and_weekdays(start_str, end_str, date_format="%Y-%m-%d"):
     # Convert string inputs to datetime objects
     start_date = datetime.strptime(start_str, date_format)
@@ -92,7 +92,7 @@ def get_dates_and_weekdays(start_str, end_str, date_format="%Y-%m-%d"):
 
     return date_strings, days_of_week
 
-''' moved '''
+''' moved to helper_scripts.py '''
 def format_table_stats(stat_arr, stat_name):
 
     idx_max = np.argmax(stat_arr)+1
@@ -129,7 +129,7 @@ def format_table_stats(stat_arr, stat_name):
 
     return row_data
 
-''' moved '''
+''' moved to helper_scripts.py '''
 def format_schedule_stats(stat_arr, stat_name):
 
     stat_arr_obj = stat_arr.astype(object)
@@ -263,7 +263,7 @@ def load_faceoffwins_statistics_for_skaters(season_start, season_end, limit: int
     return all_data
 
 
-''' moved '''
+''' moved to own script '''
 def skater_single_season_fantasy_points(skater_name,
     season,
     fantasy_points_goals,
@@ -367,7 +367,7 @@ def skater_single_season_fantasy_points(skater_name,
     return tot_fantasy_points
 
 
-''' moved '''
+''' moved to own script '''
 def comp_multi_skaters(skater_names,
     season,
     fantasy_points_goals,
@@ -681,7 +681,7 @@ def comp_multi_skaters(skater_names,
     print(stats_table)
 
 
-''' renamed to get_skater_stats_by_season '''
+''' moved to own script: renamed to get_skater_stats_by_season '''
 def get_stats_by_season(player_id, path_to_team_images):
 
     path_to_images = path_to_team_images
@@ -864,7 +864,7 @@ def plot_stat_per_game_no_team_pics(ax, ax_str, df, include_avg, stat, title, yl
     #plt.show()
 """
 
-''' renamed to skater_stats_home_away_split '''
+''' moved to own script: renamed to skater_stats_home_away_split '''
 def home_away_split(player_id, season_id):
 
     client = NHLClient(debug=False)
@@ -978,7 +978,7 @@ def home_away_split(player_id, season_id):
     print(table)
 
 
-''' renamed to team_schedule_total_games '''
+''' moved to own script: renamed to team_schedule_total_games '''
 def game_schedule(start_date, end_date):
 
     client = NHLClient()
@@ -1168,7 +1168,7 @@ def game_schedule(start_date, end_date):
 
     print(schedule_table)
 
-
+''' moved to own script '''
 def skater_single_season_tiers(season,
     fp_goals,
     fp_assists,

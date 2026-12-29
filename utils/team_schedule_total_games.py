@@ -19,9 +19,6 @@ def team_schedule_total_games(start_date, end_date):
 
     dates, weekdays = get_dates_and_weekdays(start_date, end_date)
 
-    #print("Dates:", dates)
-    #print("Days of Week:", weekdays)
-
     df_schedule = pd.DataFrame({
         "date": dates,
         "day_of_week": weekdays,
