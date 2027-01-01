@@ -1,3 +1,21 @@
+"""
+Calculate and display an NHL skater's single-season fantasy points.
+
+Queries ``"summary"``, ``"realtime"``, and ``"faceoffwins"`` reports via
+``query_skater_stats`` for one season, applies caller-supplied fantasy scoring
+weights across 14 stat categories, prints a ``PrettyTable`` breakdown by stat,
+and returns the total fantasy points.
+
+Ways to run script:
+    Command-line usage:
+        python skater_single_season_fantasy_points.py <skater_name> <season> \
+            <goals> <assists> <plusminus> <pp_goals> <pp_assists> <sh_goals> \
+            <sh_assists> <gwg> <shots> <hits> <blocks> <fowins> <folosses> <pims>
+
+    Use bash script submit_scripts/run_skater_single_season_fantasy_points.sh
+        ./run_skater_single_season_fantasy_points.sh (modify input variables)
+"""
+
 import numpy as np
 import pandas as pd
 import sys
@@ -27,6 +45,53 @@ def skater_single_season_fantasy_points(skater_name,
     fantasy_points_folosses,
     fantasy_points_pims,
     ):
+
+    """
+    Compute and print a single-season fantasy breakdown for one NHL skater.
+
+    Matches ``skater_name`` against ``skaterFullName`` in the ``"summary"``,
+    ``"realtime"``, and ``"faceoffwins"`` reports returned by
+    ``query_skater_stats(season, season, report_type)``. Power-play assists are
+    derived as ``ppPoints - ppGoals`` and shorthanded assists as
+    ``shPoints - shGoals``. Prints total fantasy points, games played, fantasy
+    points per game, and a ``PrettyTable`` titled
+    ``"Fantasy Points Breakdown by Stat"`` (combining face-off wins and losses
+    into net face-offs in the table row).
+
+    Args:
+        skater_name (str): Exact skater full name matching ``skaterFullName``.
+        season (int | str): NHL season identifier passed as both start and end
+            season to ``query_skater_stats`` (e.g., ``"20262027"``).
+        fantasy_points_goals (float): Fantasy points per goal.
+        fantasy_points_assists (float): Fantasy points per assist.
+        fantasy_points_plusminus (float): Fantasy points per plus/minus point.
+        fantasy_points_pp_goals (float): Bonus fantasy points per power-play
+            goal.
+        fantasy_points_pp_assists (float): Bonus fantasy points per power-play
+            assist.
+        fantasy_points_sh_goals (float): Bonus fantasy points per shorthanded
+            goal.
+        fantasy_points_sh_assists (float): Bonus fantasy points per shorthanded
+            assist.
+        fantasy_points_game_winning_goals (float): Bonus fantasy points per
+            game-winning goal.
+        fantasy_points_shots (float): Fantasy points per shot on goal.
+        fantasy_points_hits (float): Fantasy points per hit.
+        fantasy_points_blocks (float): Fantasy points per blocked shot.
+        fantasy_points_fowins (float): Fantasy points per face-off win.
+        fantasy_points_folosses (float): Fantasy points per face-off loss.
+        fantasy_points_pims (float): Fantasy points per penalty minute.
+
+    Returns:
+        float: Unrounded total fantasy points (``tot_fantasy_points``) for the
+            matched skater and season.
+
+    Raises:
+        UnboundLocalError: Raised at ``return tot_fantasy_points`` if
+            ``skater_name`` is not found in ``skater_summary_query``, or if the
+            skater is absent from ``skater_realtime_query`` or
+            ``skater_faceoffwins_query``.
+    """
 
     skater_to_grab = skater_name
 

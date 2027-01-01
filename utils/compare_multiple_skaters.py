@@ -1,3 +1,33 @@
+"""
+Compare season statistics and fantasy points across multiple NHL skaters.
+
+Queries ``summary``, ``realtime``, and ``faceoffwins`` skater reports via
+``query_skater_stats`` for a single NHL season, computes season totals,
+per-game rates, per-60-minute rates, and weighted fantasy point totals, and
+prints two ``PrettyTable`` comparison tables to stdout.
+
+Arguments:
+    skater_names (str): Comma-separated full skater names passed via
+        ``sys.argv[1]`` (for example, ``"Connor McDavid,Leon Draisaitl"``).
+    season (str): NHL season identifier passed via ``sys.argv[2]`` (for
+        example, ``"20252026"``).
+    fantasy_weights (float): Fourteen fantasy point weights passed via
+        ``sys.argv[3]`` through ``sys.argv[16]`` in order: goals, assists,
+        plus/minus, power-play goals, power-play assists, short-handed goals,
+        short-handed assists, game-winning goals, shots, hits, blocked shots,
+        faceoff wins, faceoff losses, and penalty minutes.
+
+Ways to run script:
+    Command-line usage:
+        python compare_multiple_skaters.py "<skater_1>,<skater_2>" "<season>" \\
+            <goals> <assists> <plusminus> <pp_goals> <pp_assists> \\
+            <sh_goals> <sh_assists> <gwg> <shots> <hits> <blocks> \\
+            <fowins> <folosses> <pims>
+
+    Use bash script submit_scripts/run_compare_multiple_skaters.sh
+        ./run_compare_multiple_skaters.sh (modify input variables)
+"""
+
 import numpy as np
 import pandas as pd
 import sys

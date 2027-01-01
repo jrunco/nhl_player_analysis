@@ -1,3 +1,24 @@
+"""
+Look up an NHL player's numeric ID by full name and season.
+
+Uses ``nhlpy.nhl_client.NHLClient`` to scan current NHL team rosters across
+forwards, defensemen, and goalies for an exact ``"<firstName> <lastName>"``
+match.
+
+Arguments:
+    player_name (str): Full player name passed via ``sys.argv[1]`` (for
+        example, ``"Connor McDavid"``).
+    season (str): Eight-digit season string passed via ``sys.argv[2]`` (for
+        example, ``"20252026"``).
+
+Ways to run script:
+    Command-line usage:
+        python find_player_id.py "<player_name>" "<season>"
+
+    Use bash script submit_scripts/run_find_player_id.sh
+        ./run_find_player_id.sh (modify input variables)
+"""
+
 import numpy as np
 import pandas as pd
 import sys

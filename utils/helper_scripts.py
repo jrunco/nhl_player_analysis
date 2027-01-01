@@ -18,6 +18,19 @@ import sys
 
 def toi_string_to_float(df, str_param_name, float_param_name):
 
+    """
+    Convert a ``MM:SS`` time-on-ice DataFrame column to decimal minutes.
+
+    Args:
+        df (pandas.DataFrame): Input DataFrame containing the string column.
+        str_param_name (str): Name of the column with ``MM:SS`` string values.
+        float_param_name (str): Name of the column to create or overwrite with
+            floating-point minute values.
+
+    Returns:
+        pandas.DataFrame: The updated DataFrame with ``float_param_name`` set.
+    """
+
     # convert avgToi from a string to a float
     minutes = np.zeros(len(df))
     seconds = np.zeros(len(df))
@@ -29,6 +42,21 @@ def toi_string_to_float(df, str_param_name, float_param_name):
 
 
 def get_dates_and_weekdays(start_str, end_str, date_format="%Y-%m-%d"):
+
+    """
+    Generate inclusive date strings and weekday names across a date range.
+
+    Args:
+        start_str (str): Inclusive start date matching ``date_format``.
+        end_str (str): Inclusive end date matching ``date_format``.
+        date_format (str, optional): ``strptime``/``strftime`` format string.
+            Defaults to ``"%Y-%m-%d"``.
+
+    Returns:
+        tuple[list[str], list[str]]: Formatted date strings and corresponding
+        full weekday names (for example, ``"Monday"``).
+    """
+
     # Convert string inputs to datetime objects
     start_date = datetime.strptime(start_str, date_format)
     end_date = datetime.strptime(end_str, date_format)
@@ -54,6 +82,21 @@ def get_dates_and_weekdays(start_str, end_str, date_format="%Y-%m-%d"):
 
 def format_table_stats(stat_arr, stat_name):
 
+    """
+    Build a table row highlighting the maximum and minimum stat values.
+
+    Prepends ``stat_name`` to the formatted values and wraps the first maximum
+    entry in bold green ANSI codes and the first minimum entry in bold red ANSI
+    codes.
+
+    Args:
+        stat_arr (numpy.ndarray): 1D numeric array of stat values.
+        stat_name (str): Label placed in the first column of the row.
+
+    Returns:
+        list[str]: Formatted row entries ready for table insertion.
+    """
+
     idx_max = np.argmax(stat_arr)+1
     idx_min = np.argmin(stat_arr)+1
 
@@ -61,22 +104,8 @@ def format_table_stats(stat_arr, stat_name):
     #stat_arr_obj = np.array([f"{x:.2f}" for x in stat_arr_obj], dtype=object)
     stat_arr_obj = np.array([f"{x:g}" for x in stat_arr_obj], dtype=object)
     stat_arr_obj = np.insert(stat_arr_obj, 0, stat_name)
-    '''
-    # Find index of the largest value
-    stat_arr = np.insert(stat_arr, 0, -9999.)
-    idx_max = np.argmax(stat_arr)
-    # Find index of the smallest value
-    stat_arr[0] = np.inf
-    idx_min = np.argmin(stat_arr)
-    '''
+
     # Create row data, bolding the largest value
-    '''
-    row_data = [
-        str(val) if i != idx_max else f"\033[1;92m{val}\033[0m"
-        #str(val) if i != idx_max f"\033[1;31m{val}\033[0m" elif i != idx_min else f"\033[1;92m{val}\033[0m"
-        for i, val in enumerate(stat_arr_obj)
-    ]
-    '''
     row_data = [""] * len(stat_arr_obj)
     for i, val in enumerate(stat_arr_obj):
         if i == idx_max:
@@ -90,6 +119,18 @@ def format_table_stats(stat_arr, stat_name):
 
 
 def format_schedule_stats(stat_arr, stat_name):
+
+    """
+    Build a plain string table row for schedule statistics.
+
+    Args:
+        stat_arr (numpy.ndarray): 1D numeric array of schedule stat values.
+        stat_name (str): Label placed in the first column of the row.
+
+    Returns:
+        list[str]: Row entries formatted with ``:g`` precision without ANSI
+        highlighting.
+    """
 
     stat_arr_obj = stat_arr.astype(object)
     stat_arr_obj = np.array([f"{x:g}" for x in stat_arr_obj], dtype=object)
@@ -115,6 +156,28 @@ def format_schedule_stats(stat_arr, stat_name):
 
 
 def plot_stat_per_game(ax, ax_str, df, include_avg, stat, title, ylabel):
+
+    """
+    Plot a season-by-season stat using team logo images as point markers.
+
+    Places each team image from ``df["team_img"]`` at ``(df["season_plot"],
+    df[stat])``, optionally overlays the mean and one-standard-deviation band,
+    pads axis limits by 10%, and configures labels and gridlines.
+
+    Args:
+        ax (matplotlib.axes.Axes): Target Matplotlib axes to draw on.
+        ax_str (str): Unused axes identifier argument kept in the signature.
+        df (pandas.DataFrame): DataFrame containing ``"season_plot"``,
+            ``"team_img"``, and the column named by ``stat``.
+        include_avg (bool): If ``True``, plot horizontal lines for the mean and
+            ``mean ± std`` with a shaded standard-deviation band.
+        stat (str): Column name in ``df`` to plot on the y-axis.
+        title (str): Title text for the axes.
+        ylabel (str): Label text for the y-axis.
+
+    Returns:
+        None: Modifies ``ax`` in place.
+    """
 
     for x, y, path in zip(df["season_plot"], df[stat], df["team_img"]):
         try:

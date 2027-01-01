@@ -1,3 +1,19 @@
+"""
+Display an NHL skater's regular-season home vs. road stat splits.
+
+Fetches a player's game log through ``nhlpy.nhl_client.NHLClient`` for a given
+season, splits entries by ``homeRoadFlag`` (``"H"`` for home and ``"R"`` for
+road), and prints a ``PrettyTable`` comparing overall, home, and road totals,
+per-game rates, and per-60-minute rates.
+
+Ways to run script:
+    Command-line usage:
+        python skater_stats_home_away_split.py <player_id> <season_id>
+
+    Use bash script submit_scripts/run_skater_stats_home_away_split.sh
+        ./run_skater_stats_home_away_split.sh (modify input variables)
+"""
+
 import numpy as np
 import pandas as pd
 import sys
@@ -12,6 +28,27 @@ except ImportError:
 
 
 def skater_stats_home_away_split(player_id, season_id):
+
+    """
+    Print a home vs. road regular-season stat split table for one skater.
+
+    Calculates overall, home (`homeRoadFlag == "H"`), and away
+    (`homeRoadFlag == "R"`) game counts, average time on ice (minutes), average
+    shifts, shooting percentage, and totals, per-game averages, and per-60
+    rates for points, goals, assists, power-play points/goals/assists, and
+    shots (rounded to two decimal places). Also derives `powerPlayAssists`,
+    `shorthandedAssists`, and plus/minus rates on the DataFrame before printing
+    the formatted `PrettyTable`.
+
+    Args:
+        player_id (int | str): NHL player ID passed to
+            `NHLClient.stats.player_game_log` (converted to `str`).
+        season_id (str): Regular-season identifier in `YYYYYYYY` format
+            (for example, `"20262027"`).
+
+    Returns:
+        None: Prints the `"Home vs. Road Stat Split"` table to stdout.
+    """
 
     client = NHLClient(debug=False)
 

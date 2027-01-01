@@ -1,3 +1,38 @@
+"""
+Cluster NHL skaters into 10 single-season performance tiers.
+
+Merges ``summary``, ``realtime``, and ``faceoffwins`` skater reports via
+``query_skater_stats`` for one NHL season, filters by position code, clusters
+skaters into 10 ordered tiers (Tier 1 highest to Tier 10 lowest) using
+``KMeans``, displays a scatter plot, and prints a ``PrettyTable`` per tier to
+stdout.
+
+Arguments:
+    season (str): Eight-digit NHL season identifier passed via ``sys.argv[1]``
+        (for example, ``"20252026"``).
+    fantasy_weights (float): Fourteen fantasy point weights passed via
+        ``sys.argv[2]`` through ``sys.argv[15]`` in order: goals, assists,
+        plus/minus, power-play goals, power-play assists, short-handed goals,
+        short-handed assists, game-winning goals, shots, hits, blocked shots,
+        faceoff wins, faceoff losses, and penalty minutes.
+    stat_for_tiering (str): Column name passed via ``sys.argv[16]`` used to
+        fit the 10-cluster ``KMeans`` model (for example,
+        ``"fantasy_points_per_game"``).
+    positions (str): Comma-separated ``positionCode`` values passed via
+        ``sys.argv[17]`` (for example, ``"C,L,R"``).
+
+Ways to run script:
+    Command-line usage:
+        python skater_single_season_tiers.py "<season>" \\
+            <goals> <assists> <plusminus> <pp_goals> <pp_assists> \\
+            <sh_goals> <sh_assists> <gwg> <shots> <hits> <blocks> \\
+            <fowins> <folosses> <pims> "<stat_for_tiering>" "<positions>"
+
+    Use bash script submit_scripts/run_compare_multiple_skaters.sh
+        ./run_compare_multiple_skaters.sh (modify input variables)
+"""
+
+
 import numpy as np
 import pandas as pd
 import sys
@@ -22,7 +57,6 @@ except ImportError:
     from query_skater_stats import query_skater_stats
 
 
-
 def skater_single_season_tiers(season,
     fp_goals,
     fp_assists,
@@ -41,6 +75,44 @@ def skater_single_season_tiers(season,
     stat_for_tiering,
     positions_to_tier,
     ):
+
+    """
+    Group NHL skaters into 10 ordered tiers for a single season.
+
+    Fetches and merges ``summary``, ``realtime``, and ``faceoffwins`` skater
+    reports on ``playerId``, keeps skaters matching ``positions_to_tier``, fits
+    ``KMeans(n_clusters=10, random_state=71)`` on ``stat_for_tiering``,
+    plots the tiers, and prints a ``PrettyTable`` for each tier.
+
+    Args:
+        season (str): NHL season identifier passed as both start and end season
+            to ``query_skater_stats``.
+        fp_goals (float): Fantasy point weight per goal.
+        fp_assists (float): Fantasy point weight per assist.
+        fp_plusminus (float): Fantasy point weight per plus/minus.
+        fp_pp_goals (float): Fantasy point weight per power-play goal.
+        fp_pp_assists (float): Fantasy point weight per power-play assist.
+        fp_sh_goals (float): Fantasy point weight per short-handed goal.
+        fp_sh_assists (float): Fantasy point weight per short-handed assist.
+        fp_game_winning_goals (float): Fantasy point weight per game-winning
+            goal.
+        fp_shots (float): Fantasy point weight per shot on goal.
+        fp_hits (float): Fantasy point weight per hit.
+        fp_blocks (float): Fantasy point weight per blocked shot.
+        fp_fowins (float): Fantasy point weight per faceoff win.
+        fp_folosses (float): Fantasy point weight per faceoff loss.
+        fp_pims (float): Fantasy point weight per penalty minute.
+        stat_for_tiering (str): DataFrame column name used as the 1D input
+            feature for ``KMeans`` clustering and vertical scatter axis.
+        positions_to_tier (list[str]): Position codes to include when filtering
+            the ``positionCode`` column.
+
+    Returns:
+        pandas.DataFrame: Merged skater DataFrame sorted descending by
+        ``fantasy_points_per_game``, including ``fantasy_points``,
+        ``fantasy_points_per_game``, ``cluster_seed``, and ``cluster_num``
+        (``1`` for the highest cluster center through ``10`` for the lowest).
+    """
 
     start_season = season
     end_season = season

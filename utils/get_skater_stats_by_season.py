@@ -1,3 +1,20 @@
+"""
+Build a season-by-season regular-season NHL skater stats DataFrame.
+
+Fetches a player's career season totals through
+``nhlpy.nhl_client.NHLClient``, filters to NHL regular-season rows
+(``leagueAbbrev == "NHL"`` and ``gameTypeId == 2``), computes special-teams,
+even-strength, and per-game columns, converts ``avgToi`` to float minutes, and
+maps each team name to a local PNG logo path.
+
+Ways to run script:
+    Command-line usage:
+        python get_skater_stats_by_season.py <player_id> <path_to_team_images>
+
+    Use bash script submit_scripts/run_get_skater_stats_by_season.sh
+        ./run_get_skater_stats_by_season.sh (modify input variables)
+"""
+
 import numpy as np
 import pandas as pd
 import sys
@@ -10,6 +27,44 @@ except ImportError:
     from query_skater_stats import query_skater_stats
 
 def get_skater_stats_by_season(player_id, path_to_team_images):
+
+    """
+    Fetch and enrich NHL regular-season career stats by season for one skater.
+
+    Calls ``NHLClient(debug=False).stats.player_career_stats(player_id=player_id)``,
+    keeps rows where ``leagueAbbrev == "NHL"`` and ``gameTypeId == 2``, and
+    resets the index. Derives:
+
+    - Special-teams assists: ``powerPlayAssists`` and ``shorthandedAssists``.
+    - Even-strength totals: ``even_strength_goals``, ``even_strength_assists``,
+      and ``even_strength_points``.
+    - Per-game rates: ``assists_per_game``, ``goals_per_game``,
+      ``points_per_game``, ``powerPlayGoals_per_game``,
+      ``powerPlayAssists_per_game``, ``powerPlayPoints_per_game``,
+      ``shorthandedGoals_per_game``, ``shorthandedAssists_per_game``,
+      ``shorthandedPoints_per_game``, ``even_strength_goals_per_game``,
+      ``even_strength_assists_per_game``, ``even_strength_points_per_game``,
+      and ``shots_per_game``.
+    - Plotting and display fields: ``season_label`` (first 4 characters of
+      ``season`` as string), ``season_plot`` (same 4-digit year as ``int``),
+      ``team_names`` (extracted from ``teamName["default"]``), ``avgToi_float``
+      (``"MM:SS"`` converted to decimal minutes), and ``team_img`` (mapped from
+      the 32 current NHL team names to ``<path_to_team_images><team>.png``).
+
+    Drops the nested ``teamName``, ``teamCommonName``, and
+    ``teamPlaceNameWithPreposition`` columns.
+
+    Args:
+        player_id (int | str): NHL player identifier passed to
+            ``client.stats.player_career_stats`` (e.g., ``"8478402"``).
+        path_to_team_images (str): Directory prefix prepended directly to each
+            lowercase snake-case team PNG filename (include a trailing path
+            separator such as ``"/"``).
+
+    Returns:
+        pandas.DataFrame: Filtered and enriched regular-season stats with one
+            row per NHL season stint.
+    """
 
     path_to_images = path_to_team_images
 

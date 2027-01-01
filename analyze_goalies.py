@@ -176,12 +176,25 @@ def query_goalie_stats(season_start, season_end, stats_type, limit: int = 100):
     return df_all_data
 
 df_summary_goalie_stats = query_goalie_stats("20262027", "20262027", "summary")
+df_summary_goalie_stats = df_summary_goalie_stats.sort_values(by='playerId')
+
 df_advanced_goalie_stats = query_goalie_stats("20262027", "20262027", "advanced")
+df_advanced_goalie_stats = df_advanced_goalie_stats.sort_values(by='playerId')
+
 df_daysrest_goalie_stats = query_goalie_stats("20262027", "20262027", "daysrest") # stats broken down by # of days rest
+df_daysrest_goalie_stats = df_daysrest_goalie_stats.sort_values(by='playerId')
+
 df_penaltyShots_goalie_stats = query_goalie_stats("20262027", "20262027", "penaltyShots") # penalty shots (shootouts not included)
+df_penaltyShots_goalie_stats = df_penaltyShots_goalie_stats.sort_values(by='playerId')
+
 df_savesByStrength_goalie_stats = query_goalie_stats("20262027", "20262027", "savesByStrength") # PP vs SH vs even strength
+df_savesByStrength_goalie_stats = df_savesByStrength_goalie_stats.sort_values(by='playerId')
+
 df_shootout_goalie_stats = query_goalie_stats("20262027", "20262027", "shootout") # shootout stats
+df_shootout_goalie_stats = df_shootout_goalie_stats.sort_values(by='playerId')
+
 df_startedVsRelieved_goalie_stats = query_goalie_stats("20262027", "20262027", "startedVsRelieved") # stats in starts vs relief appearances
+df_startedVsRelieved_goalie_stats = df_startedVsRelieved_goalie_stats.sort_values(by='playerId')
 
 ### TODO
 ### sort above dfs by player ID, then merge the ones I want
@@ -199,7 +212,7 @@ goalie_game_log = client.stats.player_game_log(
 df_goalie_game_log = pd.DataFrame(goalie_game_log)
 
 team_full_schedule = client.schedule.team_season_schedule(team_abbr="SJS", season="20252026")
-df_team_full_schedule = pd.DataFrame(team_full_schedule)
+#df_team_full_schedule = pd.DataFrame(team_full_schedule) ## does not work
 
 
 '''

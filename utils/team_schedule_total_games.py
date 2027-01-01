@@ -1,3 +1,19 @@
+"""
+Summarize NHL team game counts and slate density over a date window.
+
+Queries daily NHL schedules for regular-season games (``gameType == 2``) across
+an inclusive date range, classifies each active date as a light (1-6 games),
+medium (7-9 games), or busy (10+ games) slate, counts games per NHL team,
+and prints a formatted ``PrettyTable`` summary.
+
+Ways to run script:
+    Command-line usage:
+        python team_schedule_total_games.py <start_date> <end_date>
+
+    Use bash script submit_scripts/run_team_schedule_total_games.sh
+        ./run_team_schedule_total_games.sh (modify input variables)
+"""
+
 import numpy as np
 import pandas as pd
 import sys
@@ -14,6 +30,24 @@ except ImportError:
 
 
 def team_schedule_total_games(start_date, end_date):
+
+    """
+    Print total, light, medium, and heavy game counts per NHL team.
+
+    Fetches the league-wide daily schedule from ``start_date`` through
+    ``end_date`` (inclusive), filters to regular-season games
+    (``gameType == 2``), labels each date as ``"Light Day"`` (``<= 6`` games),
+    ``"Medium Day"`` (``7-9`` games), or ``"Busy Day"`` (``> 9`` games), joins
+    against each team's ``20262027`` season schedule, and prints a summary
+    table to stdout.
+
+    Args:
+        start_date (str): Inclusive start date in ``YYYY-MM-DD`` format.
+        end_date (str): Inclusive end date in ``YYYY-MM-DD`` format.
+
+    Returns:
+        None: Prints the formatted ``PrettyTable`` game breakdown.
+    """
 
     client = NHLClient()
 

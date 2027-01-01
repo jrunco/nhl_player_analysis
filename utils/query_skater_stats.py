@@ -1,3 +1,19 @@
+"""
+Fetch aggregated regular-season NHL skater statistics across API pages.
+
+Builds a ``QueryContext`` filtered to a season range and regular-season games
+(``game_type="2"``), then paginates through
+``NHLClient.stats.skater_stats_with_query_context`` with ``aggregate=True``
+until all records reported by ``response['total']`` are collected.
+
+Ways to run script:
+    Command-line usage:
+        python query_skater_stats.py <season_start> <season_end> <report_type>
+
+    Use bash script submit_scripts/run_query_skater_stats.sh
+        ./run_query_skater_stats.sh (modify input variables)
+"""
+
 import numpy as np
 import pandas as pd
 import sys
@@ -13,44 +29,30 @@ def query_skater_stats(season_start, season_end, report_type, limit: int = 100):
     """
     Fetch aggregated regular-season skater statistics across paginated API results.
 
-    Builds a query filtered to regular-season games (``game_type="2"``) across the
-    given season span and requests batches from
+    Builds a query filtered to regular-season games (``game_type="2"``) across
+    the given season span and requests batches from
     ``NHLClient.stats.skater_stats_with_query_context`` with ``aggregate=True``
-    until all matching records reported by ``response['total']`` are collected.
+    until ``len(all_data) >= response['total']``.
 
-    Parameters
-    ----------
-        season_start: Starting season passed to ``SeasonQuery``.
-        season_end: Ending season passed to ``SeasonQuery``.
-        report_type: Skater stats report name passed to
-            ``skater_stats_with_query_context``. Here are all report_type
-            options:
-                    "summary"
-                    "bios"
-                    "faceoffpercentages"
-                    "faceoffwins"
-                    "goalsForAgainst"
-                    "realtime"
-                    "penalties"
-                    "penaltykill"
-                    "penaltyShots"
-                    "powerplay"
-                    "puckPossessions"
-                    "summaryshooting"
-                    "percentages"
-                    "scoringRates"
-                    "scoringpergame"
-                    "shootout"
-                    "shottype"
-                    "timeonice"
+    Args:
+        season_start (int | str): Starting season passed to ``SeasonQuery``
+            (e.g., ``"20262027"``).
+        season_end (int | str): Ending season passed to ``SeasonQuery``
+            (e.g., ``"20262027"``).
+        report_type (str): Skater stats report name passed to
+            ``skater_stats_with_query_context``. Supported options:
+            ``"summary"``, ``"bios"``, ``"faceoffpercentages"``,
+            ``"faceoffwins"``, ``"goalsForAgainst"``, ``"realtime"``,
+            ``"penalties"``, ``"penaltykill"``, ``"penaltyShots"``,
+            ``"powerplay"``, ``"puckPossessions"``, ``"summaryshooting"``,
+            ``"percentages"``, ``"scoringRates"``, ``"scoringpergame"``,
+            ``"shootout"``, ``"shottype"``, and ``"timeonice"``.
         limit (int, optional): Maximum number of records to fetch per API
-            request. Defaults to 100.
+            request. Defaults to ``100``.
 
-
-    Returns
-    -------
+    Returns:
         list: Combined skater stat records collected from ``response['data']``
-        across all pages.
+            across all pages.
     """
 
     filters = [
